@@ -137,7 +137,7 @@ export function createStore(sql) {
   };
 
   /** 표정 미리보기 그림 (관리자가 앱에서 만든 것). k = '3d/love/kiss' 같은 형태 */
-  const SAMPLE_KEY = /^(3d|2d)\/[a-z0-9_]{1,24}\/[a-z0-9_]{1,32}$/;
+  const SAMPLE_KEY = /^(3d|2d|comic)\/[a-z0-9_]{1,24}\/[a-z0-9_]{1,32}$/;
   const sampleIndex = () => {
     const rows = sql(`SELECT k, at FROM samples ORDER BY k`);
     return { keys: rows.map((r) => r.k), v: rows.reduce((m, r) => Math.max(m, r.at), 0) };

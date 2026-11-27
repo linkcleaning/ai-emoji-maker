@@ -97,8 +97,8 @@ export default function SampleMaker({ notify }) {
         표정 구성에 그림이 없는 표정을, 보내주신 캐릭터 얼굴로 AI가 그려서 넣어요. 팩 하나에 AI 1회(약 100원)예요. 만든 그림은 손님 화면에도 바로 보여요.
       </p>
       <div className="seg mb-2">
-        {['3d', '2d'].map((s) => (
-          <button key={s} className="seg-btn !py-1.5" aria-pressed={style === s} disabled={busy} onClick={() => setStyle(s)}>{s.toUpperCase()}</button>
+        {['3d', '2d', 'comic'].map((s) => (
+          <button key={s} className="seg-btn !py-1.5" aria-pressed={style === s} disabled={busy} onClick={() => setStyle(s)}>{s === 'comic' ? '코믹' : s.toUpperCase()}</button>
         ))}
       </div>
       <ul className="space-y-1.5 mb-2">

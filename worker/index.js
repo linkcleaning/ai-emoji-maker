@@ -86,7 +86,7 @@ export async function handleApi(req, env) {
   if (path === '/api/samples' && req.method === 'GET') {
     return new Response(JSON.stringify(await store.sampleIndex()), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   }
-  const sm = path.match(/^\/api\/samples\/((?:3d|2d)\/[a-z0-9_]+\/[a-z0-9_]+)\.img$/);
+  const sm = path.match(/^\/api\/samples\/((?:3d|2d|comic)\/[a-z0-9_]+\/[a-z0-9_]+)\.img$/);
   if (sm && req.method === 'GET') {
     const row = await store.sampleGet(sm[1]);
     if (!row) return json({ error: 'not_found' }, 404);

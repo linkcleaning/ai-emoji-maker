@@ -11,6 +11,7 @@ export const CATEGORIES = [
 export const STYLES = [
   { id: '3d', label: '3D 피규어풍', desc: '큰 눈망울 · 말랑한 3D 치비' },
   { id: '2d', label: '2D 감성 카툰풍', desc: '수채화 · 일상 공감툰' },
+  { id: 'comic', label: '코믹 만화풍', desc: '굵은 선 · 큰 글씨 · 과장 표정' },
 ];
 
 // 12종 감정/상황. person = 사람 포즈, pet = 반려동물 포즈(샘플 고양이 일상툰 느낌)
@@ -87,7 +88,17 @@ const STYLE_TEXT = {
     'warm hand-drawn 2D cartoon illustration, soft brown ink outlines with a slight hand-drawn wobble, ' +
     'gentle watercolor and colored-pencil shading, warm cream, peach and caramel palette, chubby round soft body, ' +
     'relatable daily-life office-worker comic vibe like a Korean webtoon sticker, minimal props, cozy and humorous',
+  comic:
+    'bold funny messenger-sticker cartoon (LINE / KakaoTalk sticker style): thick clean black ink outlines, flat bright cel colors with little shading, ' +
+    'hugely exaggerated comedic expressions (giant round eyes, wide open mouth, waterfall tears, popping veins, sweat drops, speed lines, sparkle and impact marks), ' +
+    'simple slightly squashed body, playful manga effects, high contrast and readable at small size',
 };
+
+/** 코믹 만화풍만 큰 글씨(말풍선 문구)를 그림에 넣음 */
+const CAPTION_RULE =
+  'CAPTION: each sticker includes its short Korean caption (given in quotes) as big, bold, colorful hand-lettered comic word-art beside the character or on a small hand-held flag/sign, ' +
+  'spelled EXACTLY as given in Korean, thick dark outline around the letters, red / blue / orange / yellow letters (never green). No other words, no English, no extra letters.';
+const captionOf = (e) => String(e.text || e.label || '').replace(/[♥~…]+/g, (m) => (m.includes('♥') ? '♥' : '')).slice(0, 8);
 
 const SUBJECT_TEXT = {
   person:
@@ -143,7 +154,8 @@ export function buildStickerPrompt({ category, style, emotion, bgMode, hasAnchor
       ? 'CONSISTENCY: Image 1 is the original photo. Image 2 is the already-designed character for this sticker pack — draw the EXACT SAME character design (same face, proportions, colors, markings, outfit and rendering style). Only the expression and pose change.'
       : 'CONSISTENCY: this is the first sticker of a 12-sticker pack, so establish a clear, appealing, reusable character design.',
     `EXPRESSION & POSE (${emotion.label}): ${pose}.`,
-    COMMON,
+    style === 'comic' ? `${CAPTION_RULE} Caption: "${captionOf(emotion)}".` : '',
+    COMMON.replace('No extra text except the symbols described', style === 'comic' ? 'No extra text except the caption' : 'No extra text except the symbols described'),
     backgroundText(bgMode),
     'Square 1:1 composition, crisp, high quality, 4k detail.',
   ].filter(Boolean).join('\n');
@@ -151,7 +163,8 @@ export function buildStickerPrompt({ category, style, emotion, bgMode, hasAnchor
 
 /** 한 장짜리 4행×3열 시트 프롬프트 (빠름·저렴 모드) */
 export function buildSheetPrompt({ category, style, bgMode, emotions = EMOTIONS }) {
-  const list = emotions.map((e, i) => `${i + 1}. ${e.label.split('/')[1] || e.label}: ${category === 'person' ? e.person : e.pet}`).join('\n');
+  const comic = style === 'comic';
+  const list = emotions.map((e, i) => `${i + 1}. ${e.label.split('/')[1] || e.label}: ${category === 'person' ? e.person : e.pet}${comic ? ` — caption "${captionOf(e)}"` : ''}`).join('\n');
   return [
     'A set of 12 distinct emoji stickers of the SAME character, arranged as a sticker sheet in a strict grid of 3 columns × 4 rows,',
     'equal-sized cells, each sticker centered in its own cell and kept entirely inside that cell, with wide empty green gaps (at least 8% of a cell) around every sticker so no two stickers touch or overlap.',
@@ -160,7 +173,9 @@ export function buildSheetPrompt({ category, style, bgMode, emotions = EMOTIONS 
     'Keep the character design perfectly consistent across all 12 stickers; only expression and pose change.',
     'Order left-to-right, top-to-bottom:',
     list,
-    'No grid lines, no numbers, no captions, no watermark. Do NOT write any words or letters (Korean or English) anywhere — the names in the list above are only instructions, never draw them as text.',
+    comic
+      ? `No grid lines, no numbers, no watermark. ${CAPTION_RULE} Each cell shows only its own caption; the names before the colon are only instructions, never draw them.`
+      : 'No grid lines, no numbers, no captions, no watermark. Do NOT write any words or letters (Korean or English) anywhere — the names in the list above are only instructions, never draw them as text.',
     ANATOMY + ' This applies to each of the 12 stickers separately: each cell contains the character exactly once.',
     backgroundText(bgMode),
     'High quality, 4k detail.',

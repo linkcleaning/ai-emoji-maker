@@ -20,7 +20,7 @@ import { makeAnimatedSticker, motionLabel } from './lib/animate.js';
 import { savePack, listPacks, newPackId } from './lib/vault.js';
 import VaultModal from './components/VaultModal.jsx';
 import { findExpression, matchPack as matchPackOf, PACKS as ALL_PACKS } from './lib/expressions.js';
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v21';
 
 const STORE_KEY = 'emoji-maker-settings-v1';
 // 미리보기 빌드에서는 데모 모드로 시작 (빌드 시 __DEMO_DEFAULT__ 정의)
@@ -252,7 +252,7 @@ export default function App() {
     setBusy(true);
     const t0 = Date.now();
     const packInfo = ALL_PACKS.find((x) => x.id === matchPackOf(expSet));
-    packRef.current = { id: newPackId(), createdAt: Date.now(), title: `${packInfo ? `${packInfo.emoji} ${packInfo.label}` : '✏️ 내 구성'} · ${style.toUpperCase()}`, style, category };
+    packRef.current = { id: newPackId(), createdAt: Date.now(), title: `${packInfo ? `${packInfo.emoji} ${packInfo.label}` : '✏️ 내 구성'} · ${style === 'comic' ? '코믹' : style.toUpperCase()}`, style, category };
 
     try {
       if (settings.mode === 'sheet') {
@@ -511,26 +511,26 @@ export default function App() {
 
           <div>
             <span className="label">스타일</span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {STYLES.map((s) => (
                 <button
                   key={s.id}
                   disabled={busy}
                   onClick={() => setStyle(s.id)}
                   aria-pressed={style === s.id}
-                  className={`rounded-2xl p-3 text-center border-2 transition ${
+                  className={`min-w-0 rounded-2xl p-2 text-center border-2 transition ${
                     style === s.id ? 'border-peach-400 bg-peach-300/15' : 'border-cream-200 bg-cream-50'
                   }`}
                 >
                   <img
-                    src={s.id === '3d' ? './style-3d.png' : './style-2d.png'}
+                    src={s.id === 'comic' ? './style-comic.svg' : s.id === '3d' ? './style-3d.png' : './style-2d.png'}
                     alt={`${s.label} 예시`}
                     width="96" height="96"
-                    className="block mx-auto w-20 h-20 min-[380px]:w-24 min-[380px]:h-24 object-contain mb-1.5 drop-shadow-sm"
+                    className="block mx-auto w-16 h-16 min-[380px]:w-20 min-[380px]:h-20 object-contain mb-1 drop-shadow-sm"
                     draggable={false}
                   />
-                  <span className="block font-bold text-sm">{s.label}</span>
-                  <span className="block text-[11px] text-cocoa-400 break-keep">{s.desc}</span>
+                  <span className="block font-bold text-[13px] leading-tight break-keep">{s.label}</span>
+                  <span className="block mt-0.5 text-[10px] leading-snug text-cocoa-400 break-keep">{s.desc}</span>
                 </button>
               ))}
             </div>
